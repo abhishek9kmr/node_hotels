@@ -48,6 +48,27 @@ app.get('/person', async(req,res)=>{
   }
 });
 
+//Parameterised Api Call
+
+app.get('/person/:workType', async (req, res) => {
+  try {
+    const workType = req.params.workType; // Extract the work type from the URL parameter
+    if(workType === 'chef' || workType === 'manager' || workType === 'waiter'){
+    // Assuming you already have a Person model and MongoDB connection set up
+    const persons = await Person.find({ work: workType });
+
+    // Send the list of persons with the specified work type as a JSON response
+    res.json(persons);
+    }else{
+      res.status(400).json({error: "Invalid work type"})
+    }
+  } catch (error) {
+    console.error('Error fetching persons:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+
 //Post method for menu
 
 app.post('/menu', async (req, res) => {
