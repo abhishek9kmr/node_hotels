@@ -7,8 +7,6 @@ const db = require('./db'); // Import the database connection
 const bodyParser = require('body-parser');
 app.use(bodyParser.json()); // Middleware to parse JSON request bodies
 
-const MenuItem = require('./models/MenuItem');
-
 app.get('/', (req, res) => {
   res.send('Hello, World!');
 });
