@@ -1,10 +1,7 @@
 const passport = require("passport");
 const LocalStrategy = require("passport-local").Strategy;
-const Person = require("./models/Person"); // Import the Person model
+const Person = require("./models/Person");
 
-
-//Middleware function
-//The below code is not according to tutorial.
 passport.use(
   new LocalStrategy(
     {
@@ -14,19 +11,17 @@ passport.use(
     },
     async (req, username, password, done) => {
       try {
-        username = req.query.username;
-        password = req.query.password;
 
-        console.log("Received credentials:", username, password);
+        // Read from query params
+        const queryUsername = req.query.username;
+        const queryPassword = req.query.password;
 
-        // Validate input first
-        if (!username || !password) {
-          return done(null, false, {
-            message: "Username and password required",
-          });
-        }
+        console.log("Entered Username:", queryUsername);
+        console.log("Entered Password:", queryPassword);
 
-        const user = await Person.findOne({ username });
+        const user = await Person.findOne({
+          username: queryUsername,
+        });
 
         if (!user) {
           return done(null, false, {
@@ -34,9 +29,11 @@ passport.use(
           });
         }
 
-        const isPasswordMatch = user.password === password;
+        const isMatch = await user.comparePassword(queryPassword);
 
-        if (!isPasswordMatch) {
+        console.log("Password Match:", isMatch);
+
+        if (!isMatch) {
           return done(null, false, {
             message: "Incorrect password",
           });
@@ -44,13 +41,11 @@ passport.use(
 
         return done(null, user);
 
-      } catch (error) {
-        return done(error);
+      } catch (err) {
+        return done(err);
       }
     }
   )
 );
 
 module.exports = passport;
-
-
